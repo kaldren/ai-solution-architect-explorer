@@ -80,7 +80,8 @@ async function research(categories, today, key) {
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(240000),
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL?.trim() || 'gpt-5.4-mini',
+      model: 'gpt-6.2-sol',
+      reasoning: { effort: 'xhigh' },
       store: false,
       instructions,
       input: JSON.stringify(input),

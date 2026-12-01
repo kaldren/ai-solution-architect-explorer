@@ -33,7 +33,6 @@ jobs:
         id: research
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           if [ -z "${OPENAI_API_KEY//[[:space:]]/}" ]; then
             echo '::notice::Catalog research is waiting for the OPENAI_API_KEY repository secret.'
