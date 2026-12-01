@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { startRefresh } from './catalog.mjs';
 import {
-  extractSourceUrls, parseOutput, requestBody, researchGroups, runResponse,
+  extractSourceUrls, mapWithConcurrency, parseOutput, requestBody, researchGroups, runResponse,
   sectionReviewFormat, sectionReviewInput, summarize, toolReviewFormat, toolReviewInput,
 } from './research.mjs';
 
@@ -122,6 +122,41 @@ test('research runs in background mode and polls until the response completes', 
   assert.equal(api.calls[1].url, 'https://api.openai.com/v1/responses/resp_1?include%5B%5D=web_search_call.action.sources');
   assert.deepEqual(extractSourceUrls(result), ['https://example.com/a', 'https://example.com/b', 'https://example.com/c']);
   assert.deepEqual(parseOutput(result, 'agents/mcp'), { candidates: [] });
+});
+
+test('research that hits the rate limit is started again after a wait', async () => {
+  const api = fakeApi([
+    { status: 200, body: { id: 'resp_5', status: 'queued' } },
+    { status: 200, body: { id: 'resp_5', status: 'failed', error: { code: 'rate_limit_exceeded' } } },
+    { status: 429, body: { error: { code: 'rate_limit_exceeded' } } },
+    { status: 429, body: { error: { code: 'rate_limit_exceeded' } } },
+    { status: 429, body: { error: { code: 'rate_limit_exceeded' } } },
+    { status: 200, body: { id: 'resp_6', status: 'in_progress' } },
+    { status: 200, body: completed },
+  ]);
+  const waits = [];
+  const result = await runResponse(body, { ...options, rateLimitDelayMs: 1, onRetry: wait => waits.push(wait), fetchImpl: api.fetchImpl });
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(waits, [1, 2]);
+  assert.deepEqual(api.calls.map(call => call.method), ['POST', 'GET', 'POST', 'POST', 'POST', 'POST', 'GET']);
+  const stuck = fakeApi([{ status: 200, body: { id: 'resp_7', status: 'failed', error: { code: 'rate_limit_exceeded' } } }]);
+  await assert.rejects(runResponse(body, { ...options, rateLimitRetries: 0, fetchImpl: stuck.fetchImpl }), /rate_limit_exceeded/);
+});
+
+test('research groups run a few at a time and keep their order', async () => {
+  let active = 0;
+  let peak = 0;
+  const results = await mapWithConcurrency([30, 10, 20, 5, 15], 2, async (ms, index) => {
+    active++;
+    peak = Math.max(peak, active);
+    await new Promise(resolve => setTimeout(resolve, ms));
+    active--;
+    if (index === 3) throw new Error('failed group');
+    return index;
+  });
+  assert.equal(peak, 2);
+  assert.deepEqual(results.map(result => result.status), ['fulfilled', 'fulfilled', 'fulfilled', 'rejected', 'fulfilled']);
+  assert.deepEqual(results.filter(result => result.value !== undefined).map(result => result.value), [0, 1, 2, 4]);
 });
 
 test('failed, incomplete, unsearched and overdue research is reported', async () => {

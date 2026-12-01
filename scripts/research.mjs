@@ -162,8 +162,45 @@ export function requestBody(instructions, input, format) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// Research requests are large, so a few at a time stay within the account's tokens-per-minute limit.
+export const researchConcurrency = 2;
+
+export async function mapWithConcurrency(items, limit, task) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      try {
+        results[index] = { status: 'fulfilled', value: await task(items[index], index) };
+      } catch (reason) {
+        results[index] = { status: 'rejected', reason };
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+class RateLimited extends Error {}
+
 // Background mode avoids HTTP timeouts on long reasoning and search runs. It requires stored responses.
-export async function runResponse(body, {
+// A request that fails on the rate limit is started again after an increasing wait.
+export async function runResponse(body, options) {
+  const { rateLimitRetries = 3, rateLimitDelayMs = 60000, onRetry = () => {} } = options;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await runOnce(body, options);
+    } catch (error) {
+      if (!(error instanceof RateLimited) || attempt >= rateLimitRetries) throw error;
+      const wait = rateLimitDelayMs * 2 ** attempt;
+      onRetry(wait);
+      await sleep(wait);
+    }
+  }
+}
+
+async function runOnce(body, {
   key, label, fetchImpl = fetch, baseUrl = 'https://api.openai.com/v1',
   pollMs = 15000, retryMs = 5000, deadlineMs = 25 * 60 * 1000, attempts = 3,
 }) {
@@ -190,7 +227,8 @@ export async function runResponse(body, {
         continue;
       }
       const detail = await response.json().catch(() => null);
-      throw new Error(`OpenAI Responses API returned ${response.status} for ${label} (${detail?.error?.code ?? 'unspecified'})`);
+      const Failure = response.status === 429 ? RateLimited : Error;
+      throw new Failure(`OpenAI Responses API returned ${response.status} for ${label} (${detail?.error?.code ?? 'unspecified'})`);
     }
   }
 
@@ -207,7 +245,8 @@ export async function runResponse(body, {
   }
   if (result.status !== 'completed') {
     const why = result.error?.code ?? result.incomplete_details?.reason ?? 'unspecified';
-    throw new Error(`Research for ${label} ended as ${result.status} (${why})`);
+    const Failure = why === 'rate_limit_exceeded' ? RateLimited : Error;
+    throw new Failure(`Research for ${label} ended as ${result.status} (${why})`);
   }
   if (!result.output?.some(item => item.type === 'web_search_call' && item.status === 'completed')) {
     throw new Error(`Research for ${label} finished without a completed web search`);

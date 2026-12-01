@@ -47,7 +47,7 @@ Sections are the categories in the site navigation. Each one groups a family of 
 
 - Enterprise AI architectures routinely include the decision, and no existing section covers it, or an existing section has grown so broad that its entries no longer compare like with like.
 - At least two independent publishers treat it as a distinct concern, for example in an architecture center, Well-Architected guidance or a reference architecture. Cite one of them as `source`.
-- At least `limits.minEntriesPerSection` options meet the bar today, counting new entries in `newTools` and existing entries moved in with `relocations`. Three or more options from different publishers is better.
+- At least `limits.minEntriesPerSection` options meet the bar today, counting new entries in `newTools` and existing entries moved in with `relocations`. Three or more options from different publishers is better. Seed the section with the qualifying Microsoft, AWS and Google Cloud options and the strongest independent option, so it is comparable from the start.
 
 When you look for missing sections, consider areas such as architecture patterns and reference architectures, AI gateways and model routing, model customization and fine-tuning, inference and GPU serving infrastructure, agent memory and state, document intelligence, data platforms and pipelines for AI, AI cost management, AI security testing and red teaming, and speech and multimodal services. These are areas to examine, not sections to create. Propose one only if it passes every test above.
 
@@ -109,7 +109,7 @@ Write for an architect choosing between options. Match the voice and length of t
 
 The script checks every proposal and rejects any that breaks these rules. A rejected proposal does not affect the others.
 
-- Copy every URL exactly from a page that your web search returned or opened during this request. Every URL must be a public HTTPS link.
+- Copy every URL exactly from a page that your web search returned or opened during this request, including `fields.docs`. Before you propose a new entry or a new documentation link, open that documentation page so its exact URL is part of this request. Every URL must be a public HTTPS link.
 - For an update, rename, retirement or removal, `source` must be the publisher's or maintainer's own page.
 - For a new entry, `source` must be a publisher page on the same site as `fields.docs` that confirms general availability or a stable release. `adoptionSource` must be independent adoption evidence from a different publisher. Never use the publisher's own site as adoption evidence.
 - `sourceDate` is the publication or last-updated date shown on the source, in YYYY-MM-DD format. Never invent or estimate a date. A change to an existing entry needs a dated source, and any edit other than a rename, retirement or removal needs a date on or after `lookbackFromInclusive`. A new entry can use null when its official page has no date. Never use a source dated after `reviewDate`.

@@ -2,7 +2,7 @@ import { appendFile, readFile, rename, writeFile } from 'node:fs/promises';
 import { catalog } from '../dist/catalog.js';
 import { applySectionChanges, applyToolBatches, finishRefresh, renderCatalog, startRefresh } from './catalog.mjs';
 import {
-  extractSourceUrls, parseOutput, requestBody, researchGroups, runResponse,
+  extractSourceUrls, mapWithConcurrency, parseOutput, requestBody, researchConcurrency, researchGroups, runResponse,
   sectionReviewFormat, sectionReviewInput, summarize, toolReviewFormat, toolReviewInput,
 } from './research.mjs';
 
@@ -16,7 +16,13 @@ const run = startRefresh(catalog, today);
 const failures = [];
 
 async function research(label, input, format) {
-  const response = await runResponse(requestBody(instructions, input, format), { key, label, baseUrl });
+  const started = Date.now();
+  console.log(`${label} review started`);
+  const onRetry = wait => console.log(`${label} review hit the rate limit; retrying in ${wait / 1000} seconds`);
+  const response = await runResponse(requestBody(instructions, input, format), { key, label, baseUrl, onRetry });
+  const minutes = ((Date.now() - started) / 60000).toFixed(1);
+  const { input_tokens: inputTokens = '?', output_tokens: outputTokens = '?' } = response.usage ?? {};
+  console.log(`${label} review finished in ${minutes} min (${inputTokens} input and ${outputTokens} output tokens)`);
   return { output: parseOutput(response, label), sources: extractSourceUrls(response) };
 }
 
@@ -28,10 +34,10 @@ try {
   failures.push({ label: 'section review', message: error.message });
 }
 
-// 2. Review the entries of every section, a few related sections per request.
+// 2. Review the entries of every section, a few related sections per request and a few requests at a time.
 const groups = researchGroups(run.state.categories.map(section => section.id));
-const results = await Promise.allSettled(groups.map(sectionIds =>
-  research(sectionIds.join('/'), toolReviewInput(run, sectionIds), toolReviewFormat(sectionIds))));
+const results = await mapWithConcurrency(groups, researchConcurrency, sectionIds =>
+  research(sectionIds.join('/'), toolReviewInput(run, sectionIds), toolReviewFormat(sectionIds)));
 const batches = [];
 results.forEach((result, index) => {
   if (result.status === 'fulfilled') {
