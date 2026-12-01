@@ -4,7 +4,7 @@ Static technology catalog, comparison workspace, and cloud map. It runs on GitHu
 
 ## GitHub setup
 
-- Add an Actions repository secret named `OPENAI_API_KEY` to enable monthly research. The workflow uses the OpenAI Responses API with web search and runs `gpt-6.2-sol` with `xhigh` reasoning effort.
+- Add an Actions repository secret named `OPENAI_API_KEY` to enable monthly research. The workflow uses the OpenAI Responses API with web search and runs `gpt-6.2-sol` with `high` reasoning effort.
 - In **Settings → Pages**, select **GitHub Actions** as the source. This repository expects the approved public Pages setting. The deployment job checks that setting before publishing. A private deployment in a qualifying repository can set the Actions repository variable `PAGES_VISIBILITY` to `private`.
 - Run **Validate and deploy explorer** from the default branch for the first publication after enabling Pages. The deployment job reports the URL.
 

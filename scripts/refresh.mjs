@@ -81,7 +81,7 @@ async function research(categories, today, key) {
     signal: AbortSignal.timeout(240000),
     body: JSON.stringify({
       model: 'gpt-6.2-sol',
-      reasoning: { effort: 'xhigh' },
+      reasoning: { effort: 'high' },
       store: false,
       instructions,
       input: JSON.stringify(input),
