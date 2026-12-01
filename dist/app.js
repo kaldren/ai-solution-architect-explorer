@@ -1,10 +1,6 @@
-import { categories, categoriesById, tools, cloudMap, namingNotes, updatedOn } from './catalog.js';
+import { categories, categoriesById, tools, cloudMap, namingNotes, updatedOn, sectionGlyphs as glyphs } from './catalog.js';
 
 const byId = Object.fromEntries(tools.map(tool => [tool.id, tool]));
-const glyphs = {
-  agent: '⌘', database: '▤', layers: '◫', check: '✓', activity: '≋',
-  model: '✳', link: '↔', shield: '◇', policy: '▧', cloud: '☁',
-};
 const viewNames = { catalog: 'Catalog', cloud: 'Cloud map', naming: 'Naming updates' };
 const $ = id => document.getElementById(id);
 const query = $('query');

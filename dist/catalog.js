@@ -1212,3 +1212,4 @@ export const catalog = {
 };
 export const { updatedOn, categories, tools, cloudMap, namingNotes } = catalog;
 export const categoriesById = Object.fromEntries(categories.map(category => [category.id, category]));
+export const sectionGlyphs = {"agent":"⌘","database":"▤","layers":"◫","check":"✓","activity":"≋","model":"✳","link":"↔","shield":"◇","policy":"▧","cloud":"☁","blueprint":"⊞","gateway":"⇄","chip":"▣","document":"◧","flow":"⇉","memory":"◎","gauge":"◔","spark":"✦"};
