@@ -10,7 +10,9 @@ Static technology catalog, comparison workspace, and cloud map. It runs on GitHu
 
 ## Monthly refresh
 
-GitHub Actions schedules the refresh for the first of every month at 06:17 in Europe/Sofia. Each run compares the existing catalog with dated official sources. The script validates proposed changes and limits automatic edits to `dist/catalog.js`. It keeps former names searchable and logs accepted changes and evidence in the Actions summary.
+GitHub Actions schedules the refresh for the first of every month at 06:17 in Europe/Sofia. The [curation prompt](scripts/catalog-curation-prompt.md) guides two checks in each category. It verifies material changes to existing tools against publisher sources and looks for missing, established production alternatives backed by independent evidence of adoption. Preview products and unproven launches stay out of automatic additions.
+
+The refresh uses a rolling 120-day review window for recent changes and can recover older lifecycle changes or discover an established tool with older documentation. It records applied sources to prevent repeat edits, keeps former names searchable, and requires at least two options per category. Accepted changes and their sources appear in the Actions summary. Automatic catalog edits are limited to `dist/catalog.js`.
 
 A successful refresh commits catalog changes to the default branch and dispatches the Pages workflow for any commit without a successful deployment. An already deployed catalog with no changes stays as it is. The Pages workflow validates pull requests and default-branch pushes. It publishes only when Pages is enabled. The refresh requires the repository rules to permit the Actions bot to commit to that branch. If the branch requires a pull request, the workflow reports the rejected push. GitHub may pause scheduled workflows in public repositories after 60 days without repository activity.
 
