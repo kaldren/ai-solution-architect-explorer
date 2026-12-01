@@ -1,0 +1,11 @@
+{
+  "name": "ai-solution-architect-explorer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "node --check dist/app.js && node scripts/validate.mjs",
+    "test": "node --test scripts/catalog.test.mjs",
+    "refresh": "node scripts/refresh.mjs"
+  }
+}

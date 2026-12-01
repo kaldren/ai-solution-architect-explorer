@@ -1,0 +1,80 @@
+name: Validate and deploy explorer
+
+on:
+  pull_request:
+    paths:
+      - 'dist/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'package.json'
+  push:
+    paths:
+      - 'dist/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'package.json'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: explorer-pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages_ready: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm run check && npm test
+      - name: Check whether GitHub Actions is the Pages source
+        id: pages
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_VISIBILITY: ${{ vars.PAGES_VISIBILITY || 'public' }}
+        run: node scripts/pages-visibility.mjs probe
+      - name: Package website
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: validate
+    if: needs.validate.outputs.pages_ready == 'true' && github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify configured Pages visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_VISIBILITY: ${{ vars.PAGES_VISIBILITY || 'public' }}
+        run: node scripts/pages-visibility.mjs verify
+      - name: Deploy validated artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

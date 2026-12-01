@@ -1,0 +1,85 @@
+name: Refresh technology catalog
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+      timezone: Europe/Sofia
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: explorer-monthly-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+      deployments: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Research changes and validate the catalog
+        id: research
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: |
+          if [ -z "${OPENAI_API_KEY//[[:space:]]/}" ]; then
+            echo '::notice::Catalog research is waiting for the OPENAI_API_KEY repository secret.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          npm run refresh
+          npm run check
+          npm test
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Commit catalog changes
+        if: steps.research.outputs.ready == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if ! git diff --quiet -- dist/catalog.js; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- dist/catalog.js
+            git commit -m 'Refresh the AI architecture catalog'
+            git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          fi
+      - name: Check Pages before dispatching a deployment
+        id: pages
+        if: steps.research.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_VISIBILITY: ${{ vars.PAGES_VISIBILITY || 'public' }}
+        run: node scripts/pages-visibility.mjs probe
+      - name: Dispatch Pages deployment if this commit has not deployed
+        if: steps.pages.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          revision=$(git rev-parse HEAD)
+          deployments=$(gh api --method GET "repos/$GITHUB_REPOSITORY/deployments" \
+            -f "sha=$revision" -f environment=github-pages --jq '.[].id')
+          for deployment in $deployments; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$deployment/statuses" \
+              --jq '.[0].state // ""')
+            case "$state" in
+              success|queued|pending|in_progress)
+                echo "This commit already has a successful or pending Pages deployment."
+                exit 0
+                ;;
+            esac
+          done
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
