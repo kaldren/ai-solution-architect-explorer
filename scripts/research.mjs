@@ -147,10 +147,10 @@ export function toolReviewInput(run, sectionIds) {
   };
 }
 
-export function requestBody(instructions, input, format) {
+export function requestBody(instructions, input, format, effort = reasoningEffort) {
   return {
     model,
-    reasoning: { effort: reasoningEffort },
+    reasoning: { effort },
     instructions,
     input: JSON.stringify(input),
     tools: [{ type: 'web_search' }],
@@ -292,11 +292,11 @@ const kindLabels = {
   added: 'Added', updated: 'Updated', renamed: 'Renamed', retired: 'Retired', removed: 'Removed',
 };
 
-function plain(value) {
+export function plain(value) {
   return String(value).replace(/[\r\n]+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function link(label, url) {
+export function link(label, url) {
   const safe = String(url).replace(/[\s()<>[\]]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
   return `[${label}](${safe})`;
 }

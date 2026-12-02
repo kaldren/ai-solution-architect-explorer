@@ -74,7 +74,7 @@ function safeUrl(value) {
   return url;
 }
 
-function normalizeSource(value) {
+export function normalizeSource(value) {
   const url = safeUrl(value);
   url.hash = '';
   for (const key of [...url.searchParams.keys()]) {
@@ -107,7 +107,7 @@ function publisherOf(value) {
   return platform ?? hostname.replace(/^(www|api|docs?|developer[s]?|learn|platform|news|blogs?|engineering|support)\./, '');
 }
 
-function sourcesReturned(sources) {
+export function sourcesReturned(sources) {
   const evidence = new Set();
   for (const source of sources) {
     try {

@@ -58,10 +58,11 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if ! git diff --quiet -- dist/catalog.js; then
+          # The catalog, plus service renames in the hand-written architectures and their diagrams.
+          if ! git diff --quiet -- dist/catalog.js dist/architectures.js dist/diagrams; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- dist/catalog.js
+            git add -- dist/catalog.js dist/architectures.js dist/diagrams
             git commit -m 'Refresh the AI architecture catalog'
             git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
           fi
