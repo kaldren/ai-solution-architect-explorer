@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" role="img" aria-labelledby="public-chatbot-aws-title">
+  <title id="public-chatbot-aws-title">Public chatbot on AWS: a visitor’s message passes CloudFront and AWS WAF to API Gateway and Lambda, which track sessions in DynamoDB and invoke the agent on AgentCore Runtime; the agent searches a Bedrock knowledge base, calls Bedrock through Bedrock Guardrails and reaches Lambda tools through AgentCore Gateway, while the knowledge base syncs from S3 and a handoff tool passes the chat to Amazon Connect.</title>
+  <defs>
+    <marker id="public-chatbot-aws-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L10 5 L0 10 Z"/></marker>
+    <marker id="public-chatbot-aws-arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrowhead arrowhead--main" d="M0 0 L10 5 L0 10 Z"/></marker>
+  </defs>
+
+  <g class="zone"><rect x="116" y="10" width="634" height="460" rx="8"/><text class="zone-label" x="126" y="20">AWS account</text></g>
+  <g class="zone zone--inner"><rect x="256" y="128" width="302" height="224" rx="8"/><text class="zone-label" x="266" y="138">Chat application</text></g>
+
+  <g class="node node--human"><rect x="14" y="178" width="84" height="44" rx="8"/><text class="node-label" x="56" y="200">Visitor</text></g>
+  <g class="node node--human"><rect x="8" y="380" width="100" height="60" rx="8"/><text class="node-label" x="58" y="401">Live agent</text><text class="node-sub" x="58" y="421">amazon connect</text></g>
+  <g class="node node--check"><rect x="130" y="170" width="110" height="60" rx="8"/><text class="node-label" x="185" y="191">CloudFront</text><text class="node-sub" x="185" y="211">waf · bot control</text></g>
+  <g class="node node--io"><rect x="262" y="170" width="124" height="60" rx="8"/><text class="node-label" x="324" y="191">API Gateway</text><text class="node-sub" x="324" y="211">lambda · budgets</text></g>
+  <g class="node node--store"><rect x="290" y="272" width="96" height="48" rx="2"/><text class="node-label" x="338" y="287">DynamoDB</text><text class="node-sub" x="338" y="307">sessions · ttl</text></g>
+  <g class="node node--agent"><rect x="414" y="160" width="130" height="80" rx="8"/><text class="node-label" x="479" y="190">AgentCore</text><text class="node-sub" x="479" y="212">runtime · strands</text></g>
+  <g class="node node--check"><rect x="409" y="272" width="140" height="60" rx="8"/><text class="node-label" x="479" y="293">AgentCore GW</text><text class="node-sub" x="479" y="313">mcp · rate limits</text></g>
+  <g class="node node--check"><rect x="600" y="40" width="130" height="60" rx="8"/><text class="node-label" x="665" y="61">Guardrails</text><text class="node-sub" x="665" y="81">pii · injection</text></g>
+  <g class="node node--model"><rect x="600" y="128" width="130" height="60" rx="8"/><text class="node-label" x="665" y="149">Bedrock</text><text class="node-sub" x="665" y="169">chat · embeddings</text></g>
+  <g class="node node--store"><rect x="600" y="222" width="130" height="48" rx="2"/><text class="node-label" x="665" y="237">Bedrock KB</text><text class="node-sub" x="665" y="257">hybrid search</text></g>
+  <g class="node node--io"><rect x="600" y="302" width="130" height="60" rx="8"/><text class="node-label" x="665" y="323">S3</text><text class="node-sub" x="665" y="343">help-center pages</text></g>
+  <g class="node node--tool"><rect x="600" y="392" width="130" height="60" rx="8"/><text class="node-label" x="665" y="413">Lambda</text><text class="node-sub" x="665" y="433">orders · bookings</text></g>
+
+  <path class="edge edge--main" d="M98 200 H128" marker-end="url(#public-chatbot-aws-arrow-main)"/>
+  <path class="edge edge--main" d="M240 200 H260" marker-end="url(#public-chatbot-aws-arrow-main)"/>
+  <path class="edge edge--main" d="M386 200 H412" marker-end="url(#public-chatbot-aws-arrow-main)"/>
+  <path class="edge edge--main" d="M544 185 C572 185 572 70 598 70" marker-end="url(#public-chatbot-aws-arrow-main)"/>
+  <path class="edge edge--main" d="M665 100 V126" marker-end="url(#public-chatbot-aws-arrow-main)"/>
+  <path class="edge" d="M544 215 C572 215 572 246 598 246" marker-end="url(#public-chatbot-aws-arrow)"/>
+  <path class="edge" d="M338 230 V270" marker-end="url(#public-chatbot-aws-arrow)"/>
+  <path class="edge" d="M479 240 V270" marker-end="url(#public-chatbot-aws-arrow)"/>
+  <path class="edge" d="M479 332 V422 H598" marker-end="url(#public-chatbot-aws-arrow)"/>
+  <path class="edge edge--optional" d="M665 302 V272" marker-end="url(#public-chatbot-aws-arrow)"/>
+  <path class="edge edge--optional" d="M276 230 V410 H110" marker-end="url(#public-chatbot-aws-arrow)"/>
+
+  <text class="edge-label" x="702" y="287">sync</text>
+  <text class="edge-label" x="194" y="398">handoff</text>
+</svg>

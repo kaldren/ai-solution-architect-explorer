@@ -1,6 +1,6 @@
 # AI Solution Architect Explorer
 
-Static technology catalog, comparison workspace, and cloud map. It runs on GitHub Pages under either a root or a project URL.
+Static technology catalog, comparison workspace, reference architectures, and cloud map. It runs on GitHub Pages under either a root or a project URL.
 
 ## GitHub setup
 
@@ -20,6 +20,14 @@ The script checks each proposal on its own and keeps only the valid ones, so one
 To preview a refresh, run **Refresh technology catalog** manually with **dry_run** selected. A dry run researches and reports without committing anything. It can run from any branch, so you can test prompt changes before merging them.
 
 A successful refresh commits catalog changes to the default branch and dispatches the Pages workflow for any commit without a successful deployment. An already deployed catalog with no changes stays as it is. The Pages workflow validates pull requests and default-branch pushes. It publishes only when Pages is enabled. The refresh requires the repository rules to permit the Actions bot to commit to that branch. If the branch requires a pull request, the workflow reports the rejected push. GitHub may pause scheduled workflows in public repositories after 60 days without repository activity.
+
+## Architectures
+
+The **Architectures** view shows how catalog tools fit together in a working system. Each architecture describes its vendor-neutral components once, then gives a variant for Azure, AWS and Google Cloud that maps every component to a real service. The pilot is a public chatbot.
+
+- Architectures are written by hand in `dist/architectures.js`, and the monthly refresh never edits them. A service can link to a catalog entry by its ID. If a refresh later retires that entry, `npm run check` prints a warning and the explorer shows the service without the catalog link.
+- Each variant has one diagram, at `dist/diagrams/<architecture>/<variant>.svg`. Diagrams use the same language as the [kaloyandrenski.com patterns](https://kaloyandrenski.com/patterns/): seven node kinds, boundaries, main, supporting and optional edges, and no colors in the SVG. `styles.css` colors them. `scripts/architectures.mjs` enforces the content and diagram rules.
+- To add an architecture, add its components and all four variants to `dist/architectures.js` and add one diagram per variant. Keep the same layout across a set of variants so readers can compare them side by side. Verify service names and links against official documentation.
 
 ## Local checks
 

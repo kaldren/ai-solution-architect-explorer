@@ -1,7 +1,9 @@
 import { categories, categoriesById, tools, cloudMap, namingNotes, updatedOn, sectionGlyphs as glyphs } from './catalog.js';
+import { architectures, variants } from './architectures.js';
 
 const byId = Object.fromEntries(tools.map(tool => [tool.id, tool]));
-const viewNames = { catalog: 'Catalog', cloud: 'Cloud map', naming: 'Naming updates' };
+const architecturesById = Object.fromEntries(architectures.map(architecture => [architecture.id, architecture]));
+const viewNames = { catalog: 'Catalog', architectures: 'Architectures', cloud: 'Cloud map', naming: 'Naming updates' };
 const $ = id => document.getElementById(id);
 const query = $('query');
 const categoryFilter = $('category-filter');
@@ -11,6 +13,13 @@ const comparisonDialog = $('comparison-dialog');
 const maxPicks = 3;
 let view = 'catalog';
 let picks = restorePicks();
+let keepPosition = '';
+const diagrams = new Map();
+const legend = [
+  ['agent', 'Agent'], ['model', 'Model'], ['tool', 'Tool or API'], ['store', 'Store or index'],
+  ['check', 'Gate or policy'], ['human', 'Person'], ['io', 'Entry point or content'], ['zone', 'Boundary'],
+  ['main', 'Main path'], ['edge', 'Other flow'], ['optional', 'Optional or on demand'],
+];
 
 function restorePicks() {
   try {
@@ -80,9 +89,10 @@ function syncNavigation() {
   });
 }
 
-function setView(next) {
-  if (next === 'catalog' && view === 'catalog') $('main').scrollIntoView();
-  else window.scrollTo(0, 0);
+// A provider switch passes stay, so the reader keeps their place on the page.
+function setView(next, stay = false) {
+  if (!stay && next === 'catalog' && view === 'catalog') $('main').scrollIntoView();
+  else if (!stay) window.scrollTo(0, 0);
   view = next;
   Object.keys(viewNames).forEach(key => { $(`${key}-view`).hidden = key !== view; });
   $('current-view').textContent = viewNames[view];
@@ -94,9 +104,124 @@ function setView(next) {
 }
 
 function readView() {
-  const route = location.hash.slice(1);
-  if (Object.hasOwn(viewNames, route)) setView(route);
+  const [route, ...path] = location.hash.slice(1).split('/');
+  if (route === 'architectures') renderArchitecture(...path);
+  if (Object.hasOwn(viewNames, route)) setView(route, Boolean(keepPosition));
   if (!route) setView('catalog');
+  if (keepPosition && route === 'architectures') {
+    document.querySelector(`.${keepPosition} [aria-current="page"]`)?.focus({ preventScroll: true });
+    announce(`Showing ${$('variant-title').textContent}.`);
+  }
+  keepPosition = '';
+}
+
+function architectureHref(architecture, variantId) {
+  return `#architectures/${architecture.id}/${variantId}`;
+}
+
+function catalogButton(id, label, accessibleName = label) {
+  return `<button type="button" class="detail-button" data-details="${id}" aria-label="${escapeHTML(accessibleName)}">${escapeHTML(label)}</button>`;
+}
+
+function inCatalog(id) {
+  return typeof id === 'string' && Object.hasOwn(byId, id);
+}
+
+function listItems(items) {
+  return items.map(item => `<li>${escapeHTML(item)}</li>`).join('');
+}
+
+function serviceTable(architecture, variantId) {
+  const componentNames = Object.fromEntries(architecture.components.map(component => [component.id, component.name]));
+  const [label, rows] = variantId === 'generic'
+    ? ['Catalog examples', architecture.components.map(component => {
+        const examples = (component.examples ?? []).filter(inCatalog).map(id => catalogButton(id, byId[id].name, `Details for ${byId[id].name}`));
+        return `<tr><th scope="row">${escapeHTML(component.name)}</th><td>${escapeHTML(component.role)}</td><td>${examples.join('') || '<span class="muted">Any</span>'}</td></tr>`;
+      })]
+    : ['Component', architecture.variants[variantId].services.map(service => `<tr>
+        <th scope="row"><a href="${escapeHTML(service.docs)}" target="_blank" rel="noopener noreferrer">${escapeHTML(service.name)}</a></th>
+        <td>${escapeHTML(service.role)}</td>
+        <td>${escapeHTML(componentNames[service.component])}${inCatalog(service.tool) ? catalogButton(service.tool, 'Catalog entry', `Catalog entry for ${service.name}`) : ''}</td></tr>`)];
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="${variantId === 'generic' ? 'Components' : 'Services'} in this architecture">
+    <table class="service-table"><thead><tr><th scope="col">${variantId === 'generic' ? 'Component' : 'Service'}</th><th scope="col">Role in this design</th><th scope="col">${label}</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table></div>`;
+}
+
+function componentMap(architecture, current) {
+  const providers = variants.filter(variant => variant.id !== 'generic');
+  const cell = (variantId, componentId) => architecture.variants[variantId].services
+    .filter(service => service.component === componentId)
+    .map(service => inCatalog(service.tool) ? catalogButton(service.tool, service.name, `Details for ${service.name}`) : `<span>${escapeHTML(service.name)}</span>`)
+    .join('');
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="Component map across providers">
+    <table class="component-map"><thead><tr><th scope="col">Component</th>${providers.map(provider => `<th scope="col"${provider.id === current ? ' class="current"' : ''}>${escapeHTML(provider.name)}</th>`).join('')}</tr></thead>
+    <tbody>${architecture.components.map(component => `<tr><th scope="row">${escapeHTML(component.name)}</th>${providers.map(provider => `<td${provider.id === current ? ' class="current"' : ''}>${cell(provider.id, component.id)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderArchitecture(architectureId, variantId) {
+  const architecture = architecturesById[architectureId] ?? architectures[0];
+  const current = Object.hasOwn(architecture.variants, variantId) ? variantId : 'generic';
+  const variant = architecture.variants[current];
+  const provider = variants.find(item => item.id === current);
+  const picker = architectures.length > 1 ? `<nav class="architecture-picker" aria-label="Architectures">${architectures.map(item =>
+    `<a href="${architectureHref(item, current)}"${item === architecture ? ' aria-current="page"' : ''}>${escapeHTML(item.name)}</a>`).join('')}</nav>` : '';
+  $('architecture').innerHTML = `${picker}
+    <article class="architecture" aria-labelledby="architecture-name">
+      <h2 id="architecture-name">${escapeHTML(architecture.name)}</h2>
+      <p class="architecture-summary">${escapeHTML(architecture.summary)}</p>
+      <nav class="variant-switcher" aria-label="Provider">${variants.map(item =>
+        `<a href="${architectureHref(architecture, item.id)}"${item.id === current ? ' aria-current="page"' : ''}>${escapeHTML(item.name)}</a>`).join('')}</nav>
+      <h3 class="variant-title" id="variant-title">${escapeHTML(variant.title)}</h3>
+      <p class="variant-summary">${escapeHTML(variant.summary)}</p>
+      <figure class="architecture-figure">
+        <div class="diagram-canvas" id="diagram-canvas" tabindex="0" role="region" aria-label="Diagram: ${escapeHTML(variant.title)}"><p class="diagram-status">Loading diagram…</p></div>
+        <figcaption><span class="figure-label">Fig.</span> ${escapeHTML(variant.figure)}</figcaption>
+        <ul class="diagram-legend" aria-label="How to read the diagram">${legend.map(([kind, label]) =>
+          `<li><span aria-hidden="true" class="swatch swatch--${kind}"></span>${label}</li>`).join('')}</ul>
+      </figure>
+      <section class="architecture-section" aria-labelledby="scenario-title"><h3 id="scenario-title">Scenario</h3><p>${escapeHTML(architecture.scenario)}</p></section>
+      <section class="architecture-section" aria-labelledby="steps-title"><h3 id="steps-title">How it works</h3><ol class="steps">${listItems(variant.steps)}</ol></section>
+      <section class="architecture-section" aria-labelledby="services-title"><h3 id="services-title">${current === 'generic' ? 'Components' : `${escapeHTML(provider.name)} services`}</h3>${serviceTable(architecture, current)}</section>
+      <div class="practice-grid">
+        <section aria-labelledby="security-title"><h3 id="security-title">Security and identity</h3><ul>${listItems(variant.security)}</ul></section>
+        <section aria-labelledby="reliability-title"><h3 id="reliability-title">Reliability and operations</h3><ul>${listItems(variant.reliability)}</ul></section>
+        <section aria-labelledby="cost-title"><h3 id="cost-title">Cost</h3><ul>${listItems(variant.cost)}</ul></section>
+      </div>
+      <aside class="caution" aria-labelledby="caution-title"><h3 id="caution-title">Watch out</h3><p>${escapeHTML(variant.caution)}</p></aside>
+      <section class="architecture-section" aria-labelledby="learn-title"><h3 id="learn-title">Learn more</h3><ul class="learn-more">${variant.learnMore.map(link =>
+        `<li><a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)}</a><span>${escapeHTML(link.note)}</span></li>`).join('')}</ul></section>
+      <section class="architecture-section" aria-labelledby="map-title"><h3 id="map-title">Component map</h3><p class="section-note">How each generic component maps to a service on every provider.</p>${componentMap(architecture, current)}</section>
+    </article>`;
+  showDiagram(variant.diagram);
+}
+
+// Diagrams are standalone SVG files, inlined so styles.css can color their classes.
+function loadDiagram(path) {
+  if (!diagrams.has(path)) {
+    diagrams.set(path, fetch(new URL(path, import.meta.url))
+      .then(response => {
+        if (!response.ok) throw new Error(`Diagram request failed with status ${response.status}`);
+        return response.text();
+      })
+      .then(svg => {
+        const box = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+        return box ? svg.trim().replace(/^<svg\b/, `<svg width="${box[1]}" height="${box[2]}"`) : svg;
+      })
+      .catch(error => {
+        diagrams.delete(path);
+        throw error;
+      }));
+  }
+  return diagrams.get(path);
+}
+
+function showDiagram(path) {
+  const canvas = $('diagram-canvas');
+  const shown = () => canvas.isConnected;
+  loadDiagram(path).then(
+    svg => { if (shown()) canvas.innerHTML = svg; },
+    () => { if (shown()) canvas.innerHTML = '<p class="diagram-status">The diagram could not load. The caption and steps describe the same flow.</p>'; },
+  );
 }
 
 function changeView(next) {
@@ -230,6 +355,10 @@ $('menu-trigger').addEventListener('click', event => {
   button.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
 });
 window.addEventListener('hashchange', readView);
+document.addEventListener('click', event => {
+  const link = event.target.closest('.variant-switcher a, .architecture-picker a');
+  if (link && link.hash !== location.hash) keepPosition = link.parentElement.className;
+});
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;

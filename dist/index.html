@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Explore and compare technologies for production AI architecture across Azure, AWS, Google Cloud and independent tools.">
+  <meta name="description" content="Explore and compare technologies and reference architectures for production AI across Azure, AWS, Google Cloud and independent tools.">
   <meta name="theme-color" content="#111c19">
   <title>AI Solution Architect Explorer</title>
   <link rel="stylesheet" href="styles.css">
@@ -21,6 +21,7 @@
       <div class="nav-section">
         <p>Workspace</p>
         <button type="button" class="nav-button active" data-view="catalog"><span class="nav-icon" aria-hidden="true">▦</span> Catalog</button>
+        <button type="button" class="nav-button" data-view="architectures"><span class="nav-icon" aria-hidden="true">⊞</span> Architectures</button>
         <button type="button" class="nav-button" data-view="cloud"><span class="nav-icon" aria-hidden="true">☁</span> Cloud map</button>
         <button type="button" class="nav-button" data-view="naming"><span class="nav-icon" aria-hidden="true">◷</span> Naming updates</button>
       </div>
@@ -60,6 +61,11 @@
           <label class="select-wrap"><span class="sr-only">Ecosystem</span><select id="ecosystem-filter"><option value="">All ecosystems</option></select></label>
         </form>
         <div class="card-grid" id="cards"></div>
+      </section>
+
+      <section id="architectures-view" class="secondary-view" aria-labelledby="architectures-title" hidden>
+        <header class="section-header"><h1 id="architectures-title">Reference architectures</h1><p>See how the catalog’s tools fit together in a working system. Each architecture starts from vendor-neutral components, then maps them to Azure, AWS and Google Cloud services.</p></header>
+        <div id="architecture"></div>
       </section>
 
       <section id="cloud-view" class="secondary-view" aria-labelledby="cloud-title" hidden>
