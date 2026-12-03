@@ -1,6 +1,6 @@
 // Catalog data for the explorer. Refreshes update only this module.
 export const catalog = {
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-01",
   "categories": [
     {
       "id": "agents",
