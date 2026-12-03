@@ -394,4 +394,39 @@ document.addEventListener('click', event => {
     query.focus();
   }
 });
+
+// December only: snow, fairy lights and a Santa hat. It follows the viewer's local date, so it switches
+// itself off on January 1. Delete this function, its call and the festive block in styles.css to retire it.
+function decorateForDecember() {
+  if (new Date().getMonth() !== 11) return;
+  document.documentElement.classList.add('festive');
+  const random = (min, max) => min + Math.random() * (max - min);
+  const snow = count => {
+    const layer = document.createElement('div');
+    layer.className = 'snow';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < count; index++) {
+      const flake = document.createElement('i');
+      const duration = random(9, 19);
+      flake.style.cssText = `--x:${random(0, 100).toFixed(1)}%;--y:${random(0, 96).toFixed(1)}%;--size:${random(.16, .5).toFixed(2)}rem;`
+        + `--duration:${duration.toFixed(1)}s;--delay:${(-random(0, duration)).toFixed(1)}s;--drift:${random(.3, 1.4).toFixed(2)}rem;--alpha:${random(.45, .95).toFixed(2)}`;
+      layer.append(flake);
+    }
+    return layer;
+  };
+  const lights = document.createElement('div');
+  lights.className = 'fairy-lights';
+  lights.setAttribute('aria-hidden', 'true');
+  lights.innerHTML = '<i></i>'.repeat(18);
+  document.querySelector('.hero').prepend(snow(38), lights);
+  document.querySelector('.sidebar').prepend(snow(16));
+  document.querySelector('.brand-mark').insertAdjacentHTML('beforeend', '<svg class="santa-hat" viewBox="0 0 32 26" aria-hidden="true">'
+    + '<path d="M5 19C6.5 10 12 4.5 19.5 3.5c4.6-.6 7.8 1.6 8.6 6.4-2.4-1.6-5-1.9-7 .2 2.2 2.6 3.6 5.6 3.9 9.4Z" fill="#d8453b"/>'
+    + '<path d="M12.5 7.4c2.2-1.7 4.6-2.7 7-3.2" stroke="#f3897d" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
+    + '<rect x="2.5" y="17.5" width="24" height="6" rx="3" fill="#f5f1ea"/><circle cx="28.4" cy="11" r="3" fill="#f5f1ea"/></svg>');
+  document.querySelector('.sidebar-footer > [aria-hidden]').textContent = '❄︎';
+  document.querySelector('.hero .edition').insertAdjacentHTML('beforeend', '<em class="greeting">Happy holidays</em>');
+}
+
 setup();
+decorateForDecember();
