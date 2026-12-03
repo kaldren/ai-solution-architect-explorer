@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" role="img" aria-labelledby="public-chatbot-gcp-title">
-  <title id="public-chatbot-gcp-title">Public chatbot on Google Cloud: a visitor’s message passes Cloud Armor and the load balancer to the chat API on Cloud Run, which opens an Agent Platform session and calls the ADK agent on Agent Runtime; the agent retrieves from Vector Search through RAG Engine, sends prompts through Model Armor to Gemini and reaches MCP tools on Cloud Run through Apigee, while RAG Engine imports Cloud Storage content and the widget hands off to CCAI Platform.</title>
+  <title id="public-chatbot-gcp-title">Public chatbot on Google Cloud: a visitor’s message passes Cloud Armor and the load balancer to the chat API on Cloud Run, which opens an Agent Platform session and calls the ADK agent on Agent Runtime; the agent retrieves from Vector Search through RAG Engine, sends prompts through Model Armor to Gemini and reaches MCP tools on Cloud Run through Apigee, while RAG Engine imports Cloud Storage content and the widget hands off to Contact Center as a Service.</title>
   <defs>
     <marker id="public-chatbot-gcp-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrowhead" d="M0 0 L10 5 L0 10 Z"/></marker>
     <marker id="public-chatbot-gcp-arrow-main" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrowhead arrowhead--main" d="M0 0 L10 5 L0 10 Z"/></marker>
@@ -9,7 +9,7 @@
   <g class="zone zone--inner"><rect x="256" y="128" width="302" height="224" rx="8"/><text class="zone-label" x="266" y="138">Chat application</text></g>
 
   <g class="node node--human"><rect x="14" y="178" width="84" height="44" rx="8"/><text class="node-label" x="56" y="200">Visitor</text></g>
-  <g class="node node--human"><rect x="8" y="380" width="100" height="60" rx="8"/><text class="node-label" x="58" y="401">Live agent</text><text class="node-sub" x="58" y="421">ccai platform</text></g>
+  <g class="node node--human"><rect x="8" y="380" width="100" height="60" rx="8"/><text class="node-label" x="58" y="401">Live agent</text><text class="node-sub" x="58" y="421">ccaas</text></g>
   <g class="node node--check"><rect x="130" y="170" width="110" height="60" rx="8"/><text class="node-label" x="185" y="191">Cloud Armor</text><text class="node-sub" x="185" y="211">waf · recaptcha</text></g>
   <g class="node node--io"><rect x="262" y="170" width="124" height="60" rx="8"/><text class="node-label" x="324" y="191">Cloud Run</text><text class="node-sub" x="324" y="211">chat api · budgets</text></g>
   <g class="node node--store"><rect x="290" y="272" width="96" height="48" rx="2"/><text class="node-label" x="338" y="287">Sessions</text><text class="node-sub" x="338" y="307">agent platform</text></g>
