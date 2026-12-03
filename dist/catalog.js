@@ -1,6 +1,6 @@
 // Catalog data for the explorer. Refreshes update only this module.
 export const catalog = {
-  "updatedOn": "2026-12-01",
+  "updatedOn": "2026-12-03",
   "categories": [
     {
       "id": "agents",
@@ -61,6 +61,18 @@ export const catalog = {
       "name": "Cloud services",
       "glyph": "cloud",
       "color": "blue"
+    },
+    {
+      "id": "document-processing",
+      "name": "Document processing",
+      "glyph": "document",
+      "color": "lilac"
+    },
+    {
+      "id": "workflow-runtimes",
+      "name": "Workflow runtimes",
+      "glyph": "flow",
+      "color": "mint"
     }
   ],
   "tools": [
@@ -72,8 +84,8 @@ export const catalog = {
       "role": "Code-first orchestration",
       "summary": "Build agents and explicit workflows in .NET or Python.",
       "fit": "An ASP.NET Core or Python team building a support agent with explicit handoffs and approval steps.",
-      "strength": "Graph workflows, shared agent abstractions and multiple model integrations.",
-      "tradeoff": "You still design checkpoint storage, approval semantics and idempotent writes.",
+      "strength": "With the Durable Task extension, workflows can checkpoint progress and resume after a worker restart.",
+      "tradeoff": "Configure Durable Task for recovery and keep external writes idempotent.",
       "docs": "https://learn.microsoft.com/en-us/agent-framework/overview/",
       "aliases": "Semantic Kernel, AutoGen"
     },
@@ -162,8 +174,8 @@ export const catalog = {
       "ecosystem": "Microsoft",
       "role": "Low-code orchestration",
       "summary": "Build agents and agent flows with Power Platform connectors.",
-      "fit": "An internal approval workflow maintained by a Microsoft 365 or Power Platform team.",
-      "strength": "Low-code editing and integration with familiar employee workflows.",
+      "fit": "A Power Platform team building internal approvals or a customer support agent with live escalation.",
+      "strength": "Low-code authoring supports employee workflows and customer voice or chat handoff with context.",
       "tradeoff": "Validate connector licensing, data loss prevention policies and environment promotion.",
       "docs": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio",
       "aliases": ""
@@ -180,19 +192,6 @@ export const catalog = {
       "tradeoff": "Tune approximate indexes and benchmark selective filters under concurrent writes.",
       "docs": "https://github.com/pgvector/pgvector",
       "aliases": "Azure Database for PostgreSQL, Supabase, Aurora PostgreSQL"
-    },
-    {
-      "id": "horizondb",
-      "name": "Azure HorizonDB",
-      "category": "vectors",
-      "ecosystem": "Microsoft",
-      "role": "Relational vector search",
-      "summary": "Managed PostgreSQL-compatible service with vector indexing.",
-      "fit": "A high-throughput Azure operational workload with SQL and similarity queries.",
-      "strength": "Managed PostgreSQL-compatible data plane with native vector capabilities.",
-      "tradeoff": "Compare region, extension compatibility and performance with flexible server before migrating.",
-      "docs": "https://azure.microsoft.com/en-us/updates?id=579388",
-      "aliases": "Postgres"
     },
     {
       "id": "qdrant",
@@ -214,10 +213,10 @@ export const catalog = {
       "ecosystem": "Independent",
       "role": "Vector database",
       "summary": "Managed vector indexes for similarity retrieval.",
-      "fit": "A product team that wants to ship vector search while minimizing database operations.",
-      "strength": "A service API with managed index infrastructure and namespaces.",
-      "tradeoff": "Check workload costs, region availability and export or reindexing requirements.",
-      "docs": "https://docs.pinecone.io/",
+      "fit": "A regulated SaaS team that needs managed vector search with the data plane in its own cloud account.",
+      "strength": "Run on-demand or dedicated-read indexes in your own AWS, Google Cloud or Azure account.",
+      "tradeoff": "Bring Your Own Cloud requires Enterprise and leaves cloud infrastructure costs with your team.",
+      "docs": "https://docs.pinecone.io/home",
       "aliases": ""
     },
     {
@@ -229,7 +228,7 @@ export const catalog = {
       "summary": "A vector database with hybrid search and integrated modules.",
       "fit": "A catalog or search product that needs both keyword and semantic retrieval.",
       "strength": "Hybrid search and integrations reduce retrieval plumbing.",
-      "tradeoff": "Index, schema and module choices affect memory, cost and portability.",
+      "tradeoff": "Move GraphQL queries to gRPC clients before Weaviate Cloud disables GraphQL on May 1, 2027.",
       "docs": "https://docs.weaviate.io/weaviate",
       "aliases": ""
     },
@@ -252,11 +251,11 @@ export const catalog = {
       "category": "vectors",
       "ecosystem": "Independent",
       "role": "Vector database",
-      "summary": "Embedding collections for local and hosted retrieval workflows.",
+      "summary": "Open-source embedding collections for local and self-hosted retrieval workflows.",
       "fit": "A Python team validating chunking or retrieval with a compact prototype.",
       "strength": "Simple local development and a low-friction collection API.",
-      "tradeoff": "Validate tenancy, backups and concurrent ingestion for the deployment you intend to run.",
-      "docs": "https://docs.trychroma.com/",
+      "tradeoff": "Export and move to self-hosted Chroma before Cloud writes stop December 7, 2026, and reads stop December 22, 2026.",
+      "docs": "https://docs.trychroma.com/docs/overview/introduction",
       "aliases": "ChromaDB"
     },
     {
@@ -267,9 +266,9 @@ export const catalog = {
       "role": "Operational vector search",
       "summary": "Query embeddings alongside partitioned JSON application records.",
       "fit": "A globally distributed application already storing state or product data in Cosmos DB.",
-      "strength": "Vectors, metadata and application state can share the operational data model.",
-      "tradeoff": "Partition keys and request-unit usage shape latency and cost.",
-      "docs": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+      "strength": "Retrieve directly from operational records and semantically rerank candidates without building a custom ranker.",
+      "tradeoff": "Partitioning and request units shape retrieval cost; semantic reranking adds another inference call.",
+      "docs": "https://learn.microsoft.com/en-us/azure/cosmos-db/vector-search",
       "aliases": ""
     },
     {
@@ -305,10 +304,10 @@ export const catalog = {
       "ecosystem": "Microsoft",
       "role": "Hybrid search & knowledge bases",
       "summary": "Index and rank content with keyword, vector and semantic search.",
-      "fit": "An Azure policy assistant requiring citations, hybrid search and tested document permissions.",
-      "strength": "Choose direct search indexes for control or knowledge bases for managed retrieval.",
-      "tradeoff": "Validate connector-specific permission and deletion propagation, plus search-unit costs.",
-      "docs": "https://learn.microsoft.com/en-us/azure/search/search-faq-frequently-asked-questions",
+      "fit": "An Azure policy assistant that needs citations, hybrid search and filtering by each caller’s access.",
+      "strength": "Enforce supported Azure Storage and indexed SharePoint permissions without building a separate query filter.",
+      "tradeoff": "Verify permission and deletion behavior by connector; standard Blob Storage uses container roles, not per-blob ACLs.",
+      "docs": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
       "aliases": "Azure Search, Azure Cognitive Search, Azure AI Search"
     },
     {
@@ -317,10 +316,10 @@ export const catalog = {
       "category": "rag",
       "ecosystem": "AWS",
       "role": "Managed retrieval",
-      "summary": "Ingest content and retrieve grounding passages through Bedrock.",
-      "fit": "An AWS team building an internal assistant with an S3-backed knowledge corpus.",
-      "strength": "Managed ingestion and retrieval with supported vector stores and citations.",
-      "tradeoff": "Supported sources, chunking options and store choices constrain customization.",
+      "summary": "Ingest enterprise content and retrieve grounding passages through Bedrock.",
+      "fit": "An AWS team building an internal assistant over S3 and SharePoint without operating a vector store.",
+      "strength": "The managed option handles vector storage, hybrid retrieval and permission filtering for supported connectors.",
+      "tradeoff": "Use a customer-managed knowledge base when you need direct control of the vector store or index settings.",
       "docs": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
       "aliases": "Knowledge Bases for Amazon Bedrock, Bedrock Knowledge Bases"
     },
@@ -379,13 +378,13 @@ export const catalog = {
     {
       "id": "docling",
       "name": "Docling",
-      "category": "rag",
+      "category": "document-processing",
       "ecosystem": "Independent",
       "role": "Document parsing",
       "summary": "Convert complex files into structured, ingestion-ready documents.",
       "fit": "A multilingual document pipeline with scanned pages, tables and mixed layouts.",
-      "strength": "Preserves structure for downstream chunking and page-level citations.",
-      "tradeoff": "Test OCR, table accuracy and processing throughput on your documents.",
+      "strength": "Preserves structure for citations or extracts embedded PDF text and images without running models.",
+      "tradeoff": "Native PDF mode skips OCR and layout analysis, so use the standard pipeline for scans or tables.",
       "docs": "https://docling-project.github.io/docling/",
       "aliases": ""
     },
@@ -423,7 +422,7 @@ export const catalog = {
       "role": "Model & agent evaluation",
       "summary": "Evaluate model outputs, multi-turn agents and supported tool behavior.",
       "fit": "An Azure team comparing candidate agents against repeatable business scenarios.",
-      "strength": "Runs alongside Foundry deployments, datasets and agent traces.",
+      "strength": "Compare routed and single-model deployments on quality, latency and estimated cost in Foundry.",
       "tradeoff": "Calibrate judges with human examples and test writes with deterministic assertions.",
       "docs": "https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-generative-ai-app",
       "aliases": ""
@@ -486,11 +485,11 @@ export const catalog = {
       "category": "observe",
       "ecosystem": "Independent",
       "role": "Instrumentation standard",
-      "summary": "Instrument model, retrieval and tool calls using standard telemetry.",
+      "summary": "Collect and export traces, metrics and logs from applications and AI workloads.",
       "fit": "A cross-cloud platform requiring a vendor-neutral telemetry path.",
-      "strength": "Portable traces, metrics and logs across SDKs and backends.",
-      "tradeoff": "Choose a backend and configure sampling, content redaction and attribute stability.",
-      "docs": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md",
+      "strength": "Use stable Collector rules to filter and transform traces, metrics and logs before export.",
+      "tradeoff": "Choose a backend, configure sampling and redaction, and pin the GenAI conventions your instrumentation emits.",
+      "docs": "https://opentelemetry.io/docs/",
       "aliases": "OTel"
     },
     {
@@ -500,8 +499,8 @@ export const catalog = {
       "ecosystem": "Microsoft",
       "role": "Application observability",
       "summary": "Trace requests and dependencies in Azure Monitor.",
-      "fit": "A .NET or FastAPI workload that needs to correlate agent runs with Azure application incidents.",
-      "strength": "Correlates services with metrics, logs, traces and Azure alerts.",
+      "fit": "An Azure team correlating agent and application incidents while requiring identity-based trace ingestion.",
+      "strength": "Correlates application telemetry and accepts Foundry agent traces authenticated with Microsoft Entra ID.",
       "tradeoff": "Control trace volume, access and retention before capturing AI payloads.",
       "docs": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview",
       "aliases": "Azure Monitor, App Insights"
@@ -527,8 +526,8 @@ export const catalog = {
       "role": "LLM tracing & evaluation",
       "summary": "Inspect traces, track prompt versions and capture quality scores.",
       "fit": "A multi-provider team wanting an AI-specific observability UI with a self-hosting option.",
-      "strength": "Connects prompt versions, model calls and scoring in one workflow.",
-      "tradeoff": "Self-hosting adds operational overhead. Set redaction and retention explicitly.",
+      "strength": "Query and score individual model calls, tool executions and agent steps directly.",
+      "tradeoff": "Self-hosted v3 gets security patches through January 2027; check v4 infrastructure requirements before upgrading.",
       "docs": "https://langfuse.com/docs",
       "aliases": ""
     },
@@ -553,8 +552,8 @@ export const catalog = {
       "role": "Tracing & experiments",
       "summary": "Track AI runs, traces, metrics and model versions.",
       "fit": "A data platform team extending an existing MLflow workflow to agent evaluation.",
-      "strength": "Connects experiment tracking and trace inspection in familiar tooling.",
-      "tradeoff": "You still need service-level monitoring, security boundaries and alert ownership.",
+      "strength": "Share experiment results without automatically granting reviewers access to the underlying traces.",
+      "tradeoff": "Trace permissions cannot target individual trace IDs, and service-level monitoring still needs a separate setup.",
       "docs": "https://mlflow.org/docs/latest/genai/",
       "aliases": ""
     },
@@ -618,7 +617,7 @@ export const catalog = {
       "role": "Direct model API",
       "summary": "Use the Messages API for Claude inference, structured requests and tool use.",
       "fit": "A document-heavy workflow comparing Claude on extraction or tool-use quality.",
-      "strength": "Direct access to Anthropic’s native API capabilities.",
+      "strength": "Access native Claude API features directly or through an Anthropic-operated endpoint with Google Cloud IAM.",
       "tradeoff": "Compare operational controls and model availability with cloud-provider endpoints.",
       "docs": "https://platform.claude.com/docs/en/api/overview",
       "aliases": "Anthropic API, Claude Fable"
@@ -668,11 +667,11 @@ export const catalog = {
       "category": "mcp",
       "ecosystem": "Independent",
       "role": "Developer tooling",
-      "summary": "Inspect an MCP server’s exposed tools, resources and responses.",
-      "fit": "A team validating a server contract locally before app integration.",
-      "strength": "Makes discovery, sample calls and schema validation easier to debug.",
+      "summary": "Inspect and load-test an MCP server’s exposed tools, resources and responses.",
+      "fit": "A team validating an MCP server contract locally and checking performance regressions in CI.",
+      "strength": "Script mixed MCP workloads and set latency and throughput thresholds in CI.",
       "tradeoff": "Production identity, negative authorization cases and tenancy need separate testing.",
-      "docs": "https://modelcontextprotocol.io/docs/tools/inspector",
+      "docs": "https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector",
       "aliases": ""
     },
     {
@@ -694,9 +693,9 @@ export const catalog = {
       "category": "mcp",
       "ecosystem": "AWS",
       "role": "Managed AI gateway",
-      "summary": "Expose supported APIs and functions as discoverable agent tools.",
-      "fit": "An AWS platform team standardizing tool access across Bedrock and external agents.",
-      "strength": "Managed gateway with support for converting tool targets into MCP tools.",
+      "summary": "Expose APIs and functions as MCP tools and route inference to supported model providers.",
+      "fit": "An AWS platform team standardizing MCP tool access and model routing for Bedrock and external agents.",
+      "strength": "Existing Bedrock InvokeModel clients can use gateway-managed fallback across inference targets.",
       "tradeoff": "Verify target support and enforcement for each tool and identity boundary.",
       "docs": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
       "aliases": ""
@@ -760,9 +759,9 @@ export const catalog = {
       "ecosystem": "AWS",
       "role": "Runtime safeguards",
       "summary": "Apply configured checks to permitted model inputs and outputs.",
-      "fit": "An AWS application that needs reusable safety policies and sensitive-data filters.",
-      "strength": "Centralized policies across supported Bedrock flows and standalone checks.",
-      "tradeoff": "Test quality impact, supported languages and what must be handled by authorization.",
+      "fit": "An AWS security team screening model traffic and supported MCP or A2A endpoints at the application edge.",
+      "strength": "Runs checks in Bedrock, through standalone APIs, or at supported endpoints protected by AWS WAF.",
+      "tradeoff": "AWS WAF integration has separate charges and regional limits, and content checks do not replace tool authorization.",
       "docs": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
       "aliases": ""
     },
@@ -774,8 +773,8 @@ export const catalog = {
       "role": "Runtime safeguards",
       "summary": "Inspect model traffic for undesirable content and risky instructions.",
       "fit": "A Google Cloud platform team enforcing controls before and after generation.",
-      "strength": "Reusable screening policies in supported model and agent paths.",
-      "tradeoff": "Tune coverage and latency with representative prompts and documents.",
+      "strength": "Reusable screening policies can inspect images embedded in supported Office and PDF documents.",
+      "tradeoff": "Move templates pinned to retiring v1 or v2 filters to v3 or Stable before December 17, 2026.",
       "docs": "https://docs.cloud.google.com/model-armor/overview",
       "aliases": ""
     },
@@ -788,7 +787,7 @@ export const catalog = {
       "summary": "Store secrets, encryption keys and certificates with controlled access.",
       "fit": "An Azure agent calling a legacy API that requires a credential.",
       "strength": "Centralizes secret access and rotation practices.",
-      "tradeoff": "Keep secrets out of prompts and traces and test rotation with the deployed workload.",
+      "tradeoff": "Move control-plane clients to API 2026-02-01 or later before older versions retire on February 27, 2027.",
       "docs": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview",
       "aliases": ""
     },
@@ -863,9 +862,9 @@ export const catalog = {
       "category": "governance",
       "ecosystem": "Independent",
       "role": "Data governance",
-      "summary": "Control access, auditing and lineage for supported Databricks assets.",
-      "fit": "A Databricks platform sharing governed datasets, indexes and ML assets.",
-      "strength": "One governance model across the supported lakehouse assets.",
+      "summary": "Govern access to data, models, functions, and registered MCP servers alongside audit and lineage for supported assets.",
+      "fit": "A Databricks platform team governing shared datasets, models, and registered tools used by agents.",
+      "strength": "Uses the same privilege model for registered MCP servers and models as for tables and volumes.",
       "tradeoff": "Check asset types, lineage granularity and cross-platform coverage.",
       "docs": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
       "aliases": ""
@@ -892,7 +891,7 @@ export const catalog = {
       "summary": "Run agent sessions, tools and hosted agents in Microsoft Foundry.",
       "fit": "An Azure team choosing managed sessions and tool hosting over operating its own runtime.",
       "strength": "Integrated agent deployment, identity options and tracing.",
-      "tradeoff": "Check exact agent type, network egress controls and tool permissions.",
+      "tradeoff": "Classic agents retire March 31, 2027; migrate to the current Foundry Agent Service.",
       "docs": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
       "aliases": "Microsoft Foundry Agent Service"
     },
@@ -902,11 +901,11 @@ export const catalog = {
       "category": "cloud",
       "ecosystem": "AWS",
       "role": "Managed agent runtime",
-      "summary": "Host agent workloads and sessions on AWS-managed infrastructure.",
-      "fit": "An AWS product needing isolated, managed sessions for code-first agents.",
-      "strength": "Supports several frameworks and a managed session runtime.",
-      "tradeoff": "Validate supported regions, cold starts, limits and session cost.",
-      "docs": "https://aws.amazon.com/bedrock/agentcore/",
+      "summary": "Host agent workloads in serverless microVMs or on managed EC2 instances in your AWS account.",
+      "fit": "An AWS team choosing between isolated microVM sessions and GPU-backed or long-running agents.",
+      "strength": "Runtime instances support specialized EC2 hardware and agent sessions of up to 14 days.",
+      "tradeoff": "Check regional capacity and session limits; runtime instances incur EC2 and management charges.",
+      "docs": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html",
       "aliases": "Bedrock AgentCore"
     },
     {
@@ -923,41 +922,15 @@ export const catalog = {
       "aliases": "Vertex AI Agent Engine, Agent Platform Agent Runtime"
     },
     {
-      "id": "openai-managed",
-      "name": "OpenAI Agents API",
-      "category": "cloud",
-      "ecosystem": "OpenAI",
-      "role": "Managed agent runtime",
-      "summary": "Run durable agent sessions and supported tools in managed environments.",
-      "fit": "An OpenAI-based workflow needing recoverable, long-running work with a hosted sandbox.",
-      "strength": "The provider manages session and execution infrastructure.",
-      "tradeoff": "Review tool approvals, data boundaries and how session logic would migrate.",
-      "docs": "https://developers.openai.com/api/docs/guides/agents-api/overview",
-      "aliases": "OpenAI Managed Agents"
-    },
-    {
-      "id": "claude-managed",
-      "name": "Claude Managed Agents",
-      "category": "cloud",
-      "ecosystem": "Anthropic",
-      "role": "Managed agent runtime",
-      "summary": "Run Claude agent sessions in configured execution environments.",
-      "fit": "A Claude-based workflow that needs isolated sessions and managed execution.",
-      "strength": "Delegates environment and session plumbing to a supported hosting model.",
-      "tradeoff": "Verify network access, session budgets and how data is retained.",
-      "docs": "https://platform.claude.com/docs/en/managed-agents/environments",
-      "aliases": ""
-    },
-    {
       "id": "aca",
       "name": "Azure Container Apps",
       "category": "cloud",
       "ecosystem": "Microsoft",
       "role": "Managed container hosting",
-      "summary": "Host containerized APIs, workers and jobs with managed scaling.",
-      "fit": "An ASP.NET Core or FastAPI agent that needs containers and Azure-private connectivity.",
-      "strength": "An application-focused runtime with revisions, jobs and managed scaling.",
-      "tradeoff": "Measure cold starts and confirm networking and CPU or GPU profile limits.",
+      "summary": "Host containerized APIs, workers and jobs, with hardware-isolated sandboxes for untrusted code.",
+      "fit": "An Azure team hosting an agent API that needs separate, isolated execution of untrusted code.",
+      "strength": "Keep app revisions and jobs in one service while giving sandbox workloads their own egress policies.",
+      "tradeoff": "Measure cold starts, confirm workload profile limits and budget separately for retained sandbox storage.",
       "docs": "https://learn.microsoft.com/en-us/azure/container-apps/overview",
       "aliases": ""
     },
@@ -990,12 +963,12 @@ export const catalog = {
     {
       "id": "durable",
       "name": "Durable Functions",
-      "category": "cloud",
+      "category": "workflow-runtimes",
       "ecosystem": "Microsoft",
       "role": "Durable workflow runtime",
       "summary": "Run stateful workflows with retries, timers and human approval waits.",
       "fit": "A helpdesk workflow waiting for approval before calling a ticket write API.",
-      "strength": "Orchestrations can resume after an interruption.",
+      "strength": "Orchestrations resume after interruptions, and Durable Task Scheduler supports private endpoints.",
       "tradeoff": "Orchestrator replay requires deterministic code and idempotent side effects.",
       "docs": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview",
       "aliases": "Durable Task Scheduler"
@@ -1003,12 +976,12 @@ export const catalog = {
     {
       "id": "step-functions",
       "name": "AWS Step Functions",
-      "category": "cloud",
+      "category": "workflow-runtimes",
       "ecosystem": "AWS",
       "role": "Durable workflow runtime",
       "summary": "Coordinate AWS steps with managed state machines.",
       "fit": "An AWS ingestion or approval flow with well-defined states and retries.",
-      "strength": "Visual execution history and service integrations.",
+      "strength": "Visual execution history and direct service integrations, including Lambda MicroVMs for tasks that need isolation.",
       "tradeoff": "Choose the workflow type by duration, semantics and cost before implementation.",
       "docs": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
       "aliases": ""
@@ -1016,7 +989,7 @@ export const catalog = {
     {
       "id": "workflows",
       "name": "Google Cloud Workflows",
-      "category": "cloud",
+      "category": "workflow-runtimes",
       "ecosystem": "Google Cloud",
       "role": "Durable workflow runtime",
       "summary": "Coordinate service calls and APIs with managed workflows.",
@@ -1060,10 +1033,205 @@ export const catalog = {
       "role": "Custom ML platform",
       "summary": "Build, train and deploy custom models on AWS.",
       "fit": "An AWS team that needs control over training or custom inference.",
-      "strength": "Managed ML infrastructure across model development and serving.",
+      "strength": "Managed training and serving include HyperPod inference across multiple GPU nodes with NVIDIA Dynamo.",
       "tradeoff": "Requires more model and infrastructure choices than a managed foundation model API.",
       "docs": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
       "aliases": "Amazon SageMaker"
+    },
+    {
+      "id": "amazon-textract",
+      "name": "Amazon Textract",
+      "category": "document-processing",
+      "ecosystem": "AWS",
+      "role": "Document parsing",
+      "summary": "Extract printed text, handwriting, tables and form fields from document images and PDFs.",
+      "fit": "Use for an AWS accounts payable team processing scanned invoices and receipts already stored in S3.",
+      "strength": "The expense API returns normalized invoice fields and line items without per-vendor templates.",
+      "tradeoff": "Multipage PDF and TIFF analysis in Textract Core runs asynchronously and requires input files in Amazon S3.",
+      "docs": "https://docs.aws.amazon.com/textract/",
+      "aliases": ""
+    },
+    {
+      "id": "google-document-ai",
+      "name": "Document AI",
+      "category": "document-processing",
+      "ecosystem": "Google Cloud",
+      "role": "Document parsing",
+      "summary": "Use managed processors to digitize, classify, split and extract structured data from documents.",
+      "fit": "Use for a Google Cloud ingestion team preparing scanned forms and structured documents for search.",
+      "strength": "Layout Parser creates retrieval chunks that retain context from headings and other layout elements.",
+      "tradeoff": "The published SLA covers online and batch prediction only through multi-region endpoints.",
+      "docs": "https://docs.cloud.google.com/document-ai/docs",
+      "aliases": "Google Cloud Document AI, DocAI"
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal",
+      "category": "workflow-runtimes",
+      "ecosystem": "Independent",
+      "role": "Durable workflow runtime",
+      "summary": "Run code-defined workflows that persist execution state and resume after worker failures.",
+      "fit": "Use for a platform team running long-lived provisioning or approval workflows on its own infrastructure.",
+      "strength": "Workflow history lets execution resume after a restart without rerunning completed activities.",
+      "tradeoff": "Self-hosting leaves database availability, cluster security and upgrades to the platform team.",
+      "docs": "https://docs.temporal.io/self-hosted-guide",
+      "aliases": ""
+    },
+    {
+      "id": "apigee-x",
+      "name": "Apigee X",
+      "category": "mcp",
+      "ecosystem": "Google Cloud",
+      "role": "Managed AI gateway",
+      "summary": "Expose selected API operations as MCP tools through Google Cloud’s managed Apigee gateway.",
+      "fit": "A Google Cloud API platform team exposing existing partner or internal APIs to approved agents.",
+      "strength": "Reuse Apigee API products to govern tool access without operating separate MCP servers.",
+      "tradeoff": "The managed service limits each Apigee organization to 1,000 MCP tools.",
+      "docs": "https://docs.cloud.google.com/apigee/docs/api-platform/apigee-mcp/apigee-mcp-overview",
+      "aliases": "Apigee, Google Cloud Apigee"
+    },
+    {
+      "id": "agentgateway",
+      "name": "agentgateway",
+      "category": "mcp",
+      "ecosystem": "Independent",
+      "role": "Self-managed AI gateway",
+      "summary": "Route and govern model, MCP and A2A traffic through a self-managed proxy.",
+      "fit": "A Kubernetes platform team that needs to keep model and agent traffic on infrastructure it controls.",
+      "strength": "Apply shared traffic policies and export OpenTelemetry data across model, tool and agent calls.",
+      "tradeoff": "The platform team owns gateway upgrades, availability and policy testing.",
+      "docs": "https://agentgateway.dev/docs/",
+      "aliases": ""
+    },
+    {
+      "id": "mastra",
+      "name": "Mastra",
+      "category": "agents",
+      "ecosystem": "Independent",
+      "role": "Code-first orchestration",
+      "summary": "Build TypeScript agents and workflows with tools, memory and model-provider integrations.",
+      "fit": "A Node.js product team adding an agent to an existing application without deploying a separate service.",
+      "strength": "Server adapters expose agent and workflow endpoints on the Express or Hono server the team already runs.",
+      "tradeoff": "When self-hosting, the application team owns endpoint access, persistent storage and recovery.",
+      "docs": "https://mastra.ai/docs",
+      "aliases": ""
+    },
+    {
+      "id": "amazon-opensearch",
+      "name": "Amazon OpenSearch Service",
+      "category": "rag",
+      "ecosystem": "AWS",
+      "role": "Hybrid search",
+      "summary": "Managed OpenSearch for keyword, vector and hybrid retrieval.",
+      "fit": "An AWS search team adding semantic retrieval to a catalog that still needs exact term matching and filters.",
+      "strength": "Run lexical and vector retrieval in one service with AWS identity and private networking.",
+      "tradeoff": "Benchmark shard sizing and ranking on managed domains, or test capacity costs on serverless collections.",
+      "docs": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html",
+      "aliases": "Amazon Elasticsearch Service, Amazon OpenSearch Serverless"
+    },
+    {
+      "id": "cloudwatch",
+      "name": "Amazon CloudWatch",
+      "category": "observe",
+      "ecosystem": "AWS",
+      "role": "Application observability",
+      "summary": "Monitor AWS applications with metrics, logs, traces and alarms.",
+      "fit": "An AWS operations team investigating a Bedrock agent incident alongside the services it calls.",
+      "strength": "Inspect Bedrock and AgentCore telemetry alongside AWS application dashboards and alarms.",
+      "tradeoff": "Set sampling, retention and metric cardinality limits to control telemetry costs.",
+      "docs": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+      "aliases": "CloudWatch"
+    },
+    {
+      "id": "cloud-trace",
+      "name": "Cloud Trace",
+      "category": "observe",
+      "ecosystem": "Google Cloud",
+      "role": "Application observability",
+      "summary": "Collect distributed traces and identify slow requests and dependencies in Google Cloud.",
+      "fit": "A Cloud Run team tracing slow AI requests across model calls and downstream services.",
+      "strength": "Join trace spans and Cloud Logging records with SQL to investigate slow or failed requests.",
+      "tradeoff": "Instrument model and tool calls explicitly when automatic tracing captures only request latency.",
+      "docs": "https://docs.cloud.google.com/trace/docs",
+      "aliases": "Google Cloud Trace"
+    },
+    {
+      "id": "nvidia-dynamo",
+      "name": "NVIDIA Dynamo",
+      "category": "models",
+      "ecosystem": "Independent",
+      "role": "Distributed inference orchestration",
+      "summary": "Orchestrate distributed inference across GPU workers running engines such as vLLM or TensorRT-LLM.",
+      "fit": "A platform team serving high-volume open-weight models across multiple GPU pools.",
+      "strength": "Route requests to reuse cached work and scale prompt processing separately from token generation.",
+      "tradeoff": "You operate the GPU fleet and tune routing, cache transfer and worker scaling for real traffic.",
+      "docs": "https://docs.nvidia.com/dynamo/latest/",
+      "aliases": "Dynamo"
+    },
+    {
+      "id": "open-policy-agent",
+      "name": "Open Policy Agent",
+      "category": "security",
+      "ecosystem": "Independent",
+      "role": "Authorization policy engine",
+      "summary": "Evaluate declarative Rego policies and return authorization decisions to applications and gateways.",
+      "fit": "A platform security team applying the same authorization rules to agent tool calls across clouds.",
+      "strength": "Reuses policy logic across gateways and services without tying decisions to one cloud.",
+      "tradeoff": "Teams must distribute policy updates and enforce decisions in each gateway or service.",
+      "docs": "https://www.openpolicyagent.org/docs",
+      "aliases": "OPA"
+    },
+    {
+      "id": "azure-logic-apps",
+      "name": "Azure Logic Apps",
+      "category": "workflow-runtimes",
+      "ecosystem": "Microsoft",
+      "role": "Low-code orchestration",
+      "summary": "Build and run visual workflows that connect cloud apps, APIs and on-premises systems.",
+      "fit": "An integration team routing extracted invoice fields through approval and into an on-premises ERP.",
+      "strength": "Prebuilt connectors reduce the integration code needed to connect business applications.",
+      "tradeoff": "Standard stateful workflows require a storage account for workflow state.",
+      "docs": "https://learn.microsoft.com/en-us/azure/logic-apps/",
+      "aliases": ""
+    },
+    {
+      "id": "argo-workflows",
+      "name": "Argo Workflows",
+      "category": "workflow-runtimes",
+      "ecosystem": "Independent",
+      "role": "Batch workflow orchestration",
+      "summary": "Run parallel container jobs on Kubernetes as declarative steps or dependency graphs.",
+      "fit": "An ML platform team running parallel preprocessing and evaluation jobs on Kubernetes.",
+      "strength": "Workflow steps run as containers and can use Kubernetes scheduling controls for their compute needs.",
+      "tradeoff": "The platform team operates the workflow controller, cluster permissions and artifact storage.",
+      "docs": "https://argo-workflows.readthedocs.io/en/latest/",
+      "aliases": ""
+    },
+    {
+      "id": "apache-airflow",
+      "name": "Apache Airflow",
+      "category": "workflow-runtimes",
+      "ecosystem": "Independent",
+      "role": "Batch workflow orchestration",
+      "summary": "Schedule and monitor batch workflows defined as dependency graphs in Python.",
+      "fit": "A data platform team scheduling feature preparation and batch scoring across storage and compute services.",
+      "strength": "Task-level retries and scheduler-managed backfills make it easier to recover failed or missed batch runs.",
+      "tradeoff": "Self-hosting requires operating the scheduler, task execution infrastructure and metadata database.",
+      "docs": "https://airflow.apache.org/docs/apache-airflow/stable/",
+      "aliases": "Airflow"
+    },
+    {
+      "id": "apache-tika",
+      "name": "Apache Tika",
+      "category": "document-processing",
+      "ecosystem": "Independent",
+      "role": "Document parsing",
+      "summary": "Detect file types and extract text and metadata through a common parsing toolkit.",
+      "fit": "An e-discovery team indexing mixed office files, email attachments and archives on its own infrastructure.",
+      "strength": "A common parser interface handles many file types without separate ingestion code for each format.",
+      "tradeoff": "Tika Server has no built-in caller authentication, so deploy it behind your own access controls.",
+      "docs": "https://tika.apache.org/docs/4.2.x/index.html",
+      "aliases": "Tika"
     }
   ],
   "cloudMap": [
@@ -1208,7 +1376,197 @@ export const catalog = {
       "Promptfoo (migration path)",
       "https://developers.openai.com/api/docs/deprecations"
     ]
-  ]
+  ],
+  "reviewEvidence": {
+    "amazon-textract": {
+      "date": "2019-05-29",
+      "source": "https://docs.aws.amazon.com/textract/latest/dg/document-history.html"
+    },
+    "google-document-ai": {
+      "date": "2026-12-01",
+      "source": "https://docs.cloud.google.com/document-ai/docs/release-notes"
+    },
+    "section:document-processing": {
+      "appliedOn": "2026-12-03",
+      "source": "https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/secure-document-automation"
+    },
+    "temporal": {
+      "date": "2020-09-29",
+      "source": "https://temporal.io/blog/temporal-v1-announcement"
+    },
+    "section:workflow-runtimes": {
+      "appliedOn": "2026-12-03",
+      "source": "https://learn.microsoft.com/en-us/azure/durable-task/sdks/durable-agents-patterns"
+    },
+    "maf": {
+      "date": "2026-12-01",
+      "source": "https://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga"
+    },
+    "agentcore-gateway": {
+      "date": "2026-10-22",
+      "source": "https://aws.amazon.com/about-aws/whats-new/2026/10/agentcore-gateway-invokemodel-fallback"
+    },
+    "copilot-studio": {
+      "date": "2026-11-18",
+      "source": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/build-and-manage-business-processes-with-microsoft-copilot-studio"
+    },
+    "mcp-inspector": {
+      "date": "2026-11-12",
+      "source": "https://github.com/modelcontextprotocol/inspector/releases/tag/2.15.0"
+    },
+    "apigee-x": {
+      "date": "2026-03-31",
+      "source": "https://docs.cloud.google.com/apigee/docs/release-notes"
+    },
+    "agentgateway": {
+      "date": "2026-03-16",
+      "source": "https://agentgateway.dev/blog/2026-03-12-agentgateway-v1.0"
+    },
+    "mastra": {
+      "date": "2026-01-20",
+      "source": "https://mastra.ai/blog/announcing-mastra-1"
+    },
+    "horizondb": {
+      "date": "2026-11-17",
+      "source": "https://techcommunity.microsoft.com/blog/AzureSQLBlog/whats-new-in-databases-at-microsoft-ignite-2026-ai-ready-data-for-apps-and-agent/4570764"
+    },
+    "chroma": {
+      "date": "2026-10-23",
+      "source": "https://www.trychroma.com/cloud-wind-down"
+    },
+    "weaviate": {
+      "date": "2026-10-26",
+      "source": "https://weaviate.io/blog/graphql-api-deprecation"
+    },
+    "foundry-iq": {
+      "date": "2026-11-17",
+      "source": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search"
+    },
+    "pinecone": {
+      "date": "2026-10-15",
+      "source": "https://docs.pinecone.io/release-notes/2026"
+    },
+    "cosmos": {
+      "date": "2026-11-17",
+      "source": "https://devblogs.microsoft.com/cosmosdb/improve-search-relevance-with-semantic-reranking-and-bm25-score-projection-in-azure-cosmos-db"
+    },
+    "bedrock-kb": {
+      "date": "2026-11-12",
+      "source": "https://aws.amazon.com/blogs/machine-learning/migrate-to-amazon-bedrock-managed-knowledge-base-with-your-coding-agent"
+    },
+    "amazon-opensearch": {
+      "date": "2023-11-29",
+      "source": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/release-notes.html"
+    },
+    "langfuse": {
+      "date": "2026-08-17",
+      "source": "https://langfuse.com/changelog/2026-08-17-langfuse-v4"
+    },
+    "app-insights": {
+      "date": "2026-11-26",
+      "source": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-ingestion-entra-authentication"
+    },
+    "foundry-eval": {
+      "date": "2026-11-18",
+      "source": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router"
+    },
+    "otel": {
+      "date": "2026-10-27",
+      "source": "https://opentelemetry.io/blog/2026/ottl-v1"
+    },
+    "mlflow": {
+      "date": "2026-10-06",
+      "source": "https://mlflow.org/releases/3.17.0"
+    },
+    "cloudwatch": {
+      "date": "2024-06-10",
+      "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/DocumentHistory.html"
+    },
+    "cloud-trace": {
+      "date": "2026-11-23",
+      "source": "https://docs.cloud.google.com/trace/docs/release-notes"
+    },
+    "openai-managed": {
+      "date": "2026-09-10",
+      "source": "https://developers.openai.com/api/docs/changelog"
+    },
+    "claude-managed": {
+      "date": "2026-09-28",
+      "source": "https://claude.com/resources/articles/giving-companies-more-control-over-their-ai-agents-with-nvidia?selectaccount=true"
+    },
+    "foundry-agent": {
+      "date": "2026-09-11",
+      "source": "https://learn.microsoft.com/en-us/azure/foundry-classic/agents/whats-new"
+    },
+    "agentcore": {
+      "date": "2026-11-16",
+      "source": "https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-aws-regions"
+    },
+    "aca": {
+      "date": "2026-09-23",
+      "source": "https://techcommunity.microsoft.com/blog/appsonazureblog/azure-container-apps-sandboxes-now-generally-available/4559125"
+    },
+    "claude": {
+      "date": "2026-10-22",
+      "source": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    "sagemaker": {
+      "date": "2026-11-17",
+      "source": "https://aws.amazon.com/about-aws/whats-new/2026/11/sagemaker-hyperpod-nvidia-dynamo"
+    },
+    "nvidia-dynamo": {
+      "date": "2026-03-12",
+      "source": "https://docs.nvidia.com/dynamo/latest/reference/releases/v1-0-0"
+    },
+    "key-vault": {
+      "date": "2026-11-14",
+      "source": "https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version"
+    },
+    "model-armor": {
+      "date": "2026-12-02",
+      "source": "https://docs.cloud.google.com/model-armor/release-notes"
+    },
+    "guardrails": {
+      "date": "2026-11-23",
+      "source": "https://aws.amazon.com/about-aws/whats-new/2026/11/waf-ai-endpoint-discovery-protection"
+    },
+    "unity": {
+      "date": "2026-11-30",
+      "source": "https://docs.databricks.com/aws/en/ai-gateway/ai-governance"
+    },
+    "open-policy-agent": {
+      "date": "2024-12-20",
+      "source": "https://www.openpolicyagent.org/blog/announcing-opa-1-0-a-new-standard-for-policy-as-code-a6d8427ee828"
+    },
+    "durable": {
+      "date": "2026-11-17",
+      "source": "https://techcommunity.microsoft.com/blog/appsonazureblog/whats-new-in-azure-functions-durable-task-scheduler-durable-agents-disaster-reco/4573351"
+    },
+    "step-functions": {
+      "date": "2026-09-15",
+      "source": "https://aws.amazon.com/about-aws/whats-new/2026/06/aws-step-functions-integrations"
+    },
+    "docling": {
+      "date": "2026-09-04",
+      "source": "https://github.com/docling-project/docling/releases/tag/v2.126.0"
+    },
+    "azure-logic-apps": {
+      "date": "2026-11-20",
+      "source": "https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-product-roadmap"
+    },
+    "argo-workflows": {
+      "date": "2026-08-11",
+      "source": "https://argo-workflows.readthedocs.io/en/release-4.1/new-features"
+    },
+    "apache-airflow": {
+      "date": "2025-04-22",
+      "source": "https://airflow.apache.org/docs/apache-airflow/3.0.0/release_notes.html"
+    },
+    "apache-tika": {
+      "date": "2026-10-28",
+      "source": "https://tika.apache.org"
+    }
+  }
 };
 export const { updatedOn, categories, tools, cloudMap, namingNotes } = catalog;
 export const categoriesById = Object.fromEntries(categories.map(category => [category.id, category]));
